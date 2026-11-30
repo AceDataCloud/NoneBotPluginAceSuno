@@ -1,0 +1,26 @@
+name: Package
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build twine && python -m build && twine check --strict dist/*
+      - run: pip install 'nonebot2[fastapi]' dist/*.whl
+      - name: Test the installed wheel
+        run: |
+          test_dir="$(mktemp -d)"
+          cd "$test_dir"
+          python -m unittest discover -s "$GITHUB_WORKSPACE/tests" -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distribution
+          path: dist/
