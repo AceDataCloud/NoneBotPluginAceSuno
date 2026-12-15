@@ -6,7 +6,7 @@ import httpx
 API_BASE = "https://api.acedata.cloud"
 SUBMIT_PATH = "/suno/audios"
 TASK_PATH = "/suno/tasks"
-MODEL = "chirp-v6"
+DEFAULT_MODEL = "chirp-v6"
 
 
 async def request(client: httpx.AsyncClient, token: str, path: str, payload: dict, *, key: str | None = None) -> dict:
@@ -21,9 +21,9 @@ async def request(client: httpx.AsyncClient, token: str, path: str, payload: dic
     return data
 
 
-async def create_song(client: httpx.AsyncClient, token: str, prompt: str, key: str) -> str:
+async def create_song(client: httpx.AsyncClient, token: str, prompt: str, key: str, *, model: str = DEFAULT_MODEL) -> str:
     data = await request(client, token, SUBMIT_PATH, {
-        "action": "generate", "custom": False, "model": MODEL, "prompt": prompt, "async": True,
+        "action": "generate", "custom": False, "model": model, "prompt": prompt, "async": True,
     }, key=key)
     task_id = data.get("task_id")
     if data.get("success") is False or not isinstance(task_id, str) or not task_id.strip():

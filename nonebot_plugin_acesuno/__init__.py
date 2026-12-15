@@ -1,4 +1,5 @@
 import hashlib
+from typing import Literal
 
 import httpx
 from nonebot import get_plugin_config, on_command
@@ -16,6 +17,7 @@ APPLICATIONS_URL = "https://platform.acedata.cloud/console/applications?utm_sour
 
 class Config(BaseModel):
     ace_suno_api_token: SecretStr | None = None
+    ace_suno_model: Literal["chirp-v6", "chirp-v6.1", "chirp-v6.1-wild", "chirp-v6-wild", "chirp-v6-mini"] = "chirp-v6"
 
 
 __plugin_meta__ = PluginMetadata(
@@ -54,7 +56,7 @@ async def submit(event: PrivateMessageEvent, args: Message = CommandArg()):
     idempotency_key = hashlib.sha256(event_id.encode()).hexdigest()
     try:
         async with httpx.AsyncClient(timeout=45) as client:
-            task_id = await create_song(client, token, prompt, idempotency_key)
+            task_id = await create_song(client, token, prompt, idempotency_key, model=get_plugin_config(Config).ace_suno_model)
     except httpx.HTTPStatusError as exc:
         await generate.finish(f"提交返回 HTTP {exc.response.status_code}。请先核对任务历史，再决定是否重试。")
     except (httpx.RequestError, ValueError):
