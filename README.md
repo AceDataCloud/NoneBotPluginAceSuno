@@ -1,5 +1,7 @@
 # Suno · Ace Data Cloud for NoneBot 2
 
+管理员可在机器人环境中设置 `ACE_SUNO_MODEL=chirp-v6.1` 或 `ACE_SUNO_MODEL=chirp-v6.1-wild`。未设置时，创作命令沿用 `chirp-v6`。
+
 <img src="https://cdn.acedata.cloud/l3ffw7.jpg" height="64" width="64" alt="Suno" />
 
 在 OneBot V11 的超级用户私聊中提交一次歌曲创作，并用原任务 ID 查询结果。创作会使用所选应用的 Credits。

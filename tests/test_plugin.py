@@ -39,6 +39,18 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("https://example.test/track.mp3", result)
         self.assertEqual(observed, ["/suno/audios", "/suno/tasks"])
 
+    async def test_v61_models_reach_the_generation_request(self):
+        from nonebot_plugin_acesuno.client import create_song
+
+        for model in ("chirp-v6.1", "chirp-v6.1-wild"):
+            with self.subTest(model=model):
+                def respond(request):
+                    self.assertEqual(json.loads(request.content)["model"], model)
+                    return httpx.Response(200, json={"task_id": "same-id"})
+
+                async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as http:
+                    self.assertEqual(await create_song(http, "fixture", "piano", "delivery-key", model=model), "same-id")
+
     async def test_pending_result_never_returns_preview_link(self):
         from nonebot_plugin_acesuno.client import read_song
 
